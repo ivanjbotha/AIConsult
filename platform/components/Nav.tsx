@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 export default function Nav() {
   const [signedIn, setSignedIn] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  // A client opening a shared report sees the brand only, no workspace links.
+  const clientView = pathname?.startsWith("/r/") ?? false;
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
@@ -28,8 +31,8 @@ export default function Nav() {
         <Link href="/" className="brand">
           AI<span>Consult</span>
         </Link>
-        <div className="links">
-          <Link href="/">The Offer</Link>
+        {!clientView && <div className="links">
+          <Link href="/">The offer</Link>
           {signedIn ? (
             <>
               <Link href="/dashboard">Dashboard</Link>
@@ -42,7 +45,7 @@ export default function Nav() {
               Sign in
             </Link>
           )}
-        </div>
+        </div>}
       </div>
     </nav>
   );

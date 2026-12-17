@@ -1,4 +1,4 @@
-// Report data schema — mirrors templates/report/client-data.sample.json in the
+// Report data schema. Mirrors templates/report/client-data.sample.json in the
 // repo root, and the ROI math in templates/report/generate.py.
 
 export type Recommendation = {
@@ -78,7 +78,7 @@ export const SAMPLE_REPORT: ReportData = {
       "Quotes and follow-ups fall through the cracks because there's no system tracking leads",
     ],
     main_outcome:
-      "Implement the tools in this report and you reclaim about 7 hours every week — without hiring anyone or learning to code.",
+      "Implement the tools in this report and you reclaim about 7 hours every week without hiring anyone or learning to code.",
   },
   recommendations: [
     {
@@ -105,7 +105,7 @@ export const SAMPLE_REPORT: ReportData = {
     },
     {
       tool: "Jobber",
-      pain_point: "Leads and quote follow-ups falling through the cracks — no CRM",
+      pain_point: "Leads and quote follow-ups falling through the cracks with no CRM",
       description:
         "Small-business field-service CRM built for landscapers: tracks every lead, sends automatic quote follow-ups, and handles scheduling and invoicing in one place.",
       cost_per_month: 39,
@@ -129,13 +129,13 @@ export const SAMPLE_REPORT: ReportData = {
       title: "Automated quote generator",
       description:
         "You described re-writing near-identical quotes from scratch for every job. A dedicated Claude skill trained on your past quotes and pricing sheet could draft each new quote in minutes.",
-      teaser: "Custom build — happy to scope this with you.",
+      teaser: "A custom build. We are happy to scope this with you.",
     },
     {
       title: "Customer knowledge base",
       description:
         "The same 10 questions arrive by email and text every week. A knowledge system trained on your service docs could answer them instantly on your website.",
-      teaser: "Custom build — happy to scope this with you.",
+      teaser: "A custom build. We are happy to scope this with you.",
     },
   ],
   quick_start_plan: [
@@ -172,7 +172,7 @@ export const SAMPLE_REPORT: ReportData = {
     },
   ],
   next_steps: [
-    "Work through the 4-day quick start plan — 10 minutes a day, starting tomorrow.",
+    "Work through the four-day plan, 10 minutes a day, starting tomorrow.",
     "Note any questions or snags as you go.",
     "Book your review call and we'll walk through every recommendation together.",
   ],

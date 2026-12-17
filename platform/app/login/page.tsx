@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { supabase, SUPABASE_CONFIGURED } from "../../lib/supabase";
+import { ALLOW_SIGNUP } from "../../lib/config";
 
 export default function Login() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -19,6 +20,9 @@ export default function Login() {
     setInfo("");
     setBusy(true);
     try {
+      if (!SUPABASE_CONFIGURED) {
+        throw new Error("Sign-in is not set up on this site yet (Supabase settings are missing).");
+      }
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
@@ -50,7 +54,7 @@ export default function Login() {
       <div className="kicker">Consultant workspace</div>
       <h2>{mode === "signin" ? "Sign in" : "Create your account"}</h2>
       <p className="sub" style={{ marginTop: 8, fontSize: 15 }}>
-        Client profiles, calls, and reports live in a secure database — you only
+        Client profiles, calls and reports live in a secure database. You only
         ever see your own data.
       </p>
       <form onSubmit={submit} className="card" style={{ marginTop: 22 }}>
@@ -79,23 +83,25 @@ export default function Login() {
           {busy ? "Working…" : mode === "signin" ? "Sign in" : "Sign up"}
         </button>
       </form>
-      <p style={{ marginTop: 16, fontSize: 14.5, textAlign: "center" }}>
-        {mode === "signin" ? (
-          <>
-            New here?{" "}
-            <a onClick={() => setMode("signup")} style={{ cursor: "pointer" }}>
-              Create an account
-            </a>
-          </>
-        ) : (
-          <>
-            Already have an account?{" "}
-            <a onClick={() => setMode("signin")} style={{ cursor: "pointer" }}>
-              Sign in
-            </a>
-          </>
-        )}
-      </p>
+      {ALLOW_SIGNUP && (
+        <p style={{ marginTop: 16, fontSize: 14.5, textAlign: "center" }}>
+          {mode === "signin" ? (
+            <>
+              New here?{" "}
+              <a onClick={() => setMode("signup")} style={{ cursor: "pointer" }}>
+                Create an account
+              </a>
+            </>
+          ) : (
+            <>
+              Already have an account?{" "}
+              <a onClick={() => setMode("signin")} style={{ cursor: "pointer" }}>
+                Sign in
+              </a>
+            </>
+          )}
+        </p>
+      )}
     </main>
   );
 }

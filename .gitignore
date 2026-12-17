@@ -13,3 +13,10 @@ __pycache__/
 platform/node_modules/
 platform/.next/
 platform/next-env.d.ts
+
+# Local secrets. Only the example file is committed.
+platform/.env*
+!platform/.env.example
+.vercel
+platform/.vercel
+platform/tsconfig.tsbuildinfo

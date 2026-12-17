@@ -11,7 +11,7 @@ export default function CallPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [client, setClient] = useState<Client | null>(null);
-  const [agentId, setAgentId] = useState("");
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "connecting" | "live" | "saving" | "saved">("idle");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [error, setError] = useState("");
@@ -28,7 +28,6 @@ export default function CallPage() {
       }
       supabase.from("clients").select("*").eq("id", id).single().then(({ data }) => setClient(data as Client));
     });
-    setAgentId(localStorage.getItem("elevenlabs_agent_id") ?? "");
     return () => {
       conversationRef.current?.endSession?.();
     };
@@ -47,20 +46,29 @@ export default function CallPage() {
 
   async function startCall() {
     setError("");
-    if (!agentId.trim()) {
-      setError("Enter your ElevenLabs agent ID first (create a Conversational AI agent at elevenlabs.io, set it to public, and paste its ID here).");
+    if (!consent) {
+      setError("Confirm that the client has agreed to the call being recorded before you start.");
       return;
     }
-    localStorage.setItem("elevenlabs_agent_id", agentId.trim());
     setStatus("connecting");
     setMessages([]);
     try {
+      // Ask our own server for the session. It checks you are signed in and
+      // keeps the ElevenLabs agent and API key out of the browser.
+      const { data: sess } = await supabase.auth.getSession();
+      const res = await fetch("/api/elevenlabs/session", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${sess.session?.access_token ?? ""}` },
+      });
+      const setup = await res.json();
+      if (!res.ok) throw new Error(setup.error ?? "Could not set up the call.");
+
       await navigator.mediaDevices.getUserMedia({ audio: true });
       const mod: any = await import("@elevenlabs/client");
       const Conversation = mod.Conversation ?? mod.default?.Conversation;
       startedAtRef.current = Date.now();
       conversationRef.current = await Conversation.startSession({
-        agentId: agentId.trim(),
+        ...(setup.mode === "signed" ? { signedUrl: setup.signedUrl } : { agentId: setup.agentId }),
         onConnect: () => setStatus("live"),
         onDisconnect: () => {
           setStatus((s) => (s === "live" || s === "connecting" ? "idle" : s));
@@ -74,7 +82,7 @@ export default function CallPage() {
         },
       });
     } catch (e: any) {
-      setError(e?.message ?? "Could not start the call — check mic permissions and the agent ID.");
+      setError(e?.message ?? "Could not start the call. Check microphone permissions and try again.");
       setStatus("idle");
     }
   }
@@ -97,6 +105,7 @@ export default function CallPage() {
       client_id: id,
       call_type: "discovery",
       source: "elevenlabs",
+      consent_recorded: consent,
       transcript,
       duration_seconds: Math.round((Date.now() - startedAtRef.current) / 1000),
     });
@@ -112,26 +121,27 @@ export default function CallPage() {
   return (
     <main className="container" style={{ padding: "42px 24px", maxWidth: 860 }}>
       <Link href={`/clients/${id}`} style={{ fontSize: 14 }}>← Back to {client?.business_name ?? "client"}</Link>
-      <div className="kicker" style={{ marginTop: 10 }}>Phase 1 — In-app discovery call</div>
+      <div className="kicker" style={{ marginTop: 10 }}>Phase 1: in-app discovery call</div>
       <h2>Discovery call with {client?.business_name ?? "…"}</h2>
       <p className="sub" style={{ fontSize: 15, marginTop: 6 }}>
-        Voice call in the browser via ElevenLabs conversational AI — no phone lines,
-        no per-minute network charges. The AI runs the structured interview
+        Voice call in the browser through ElevenLabs conversational AI. There are no
+        phone lines and no network charges per minute. The AI runs the structured interview
         (day-in-the-life, dreaded tasks, the magic wand question) and the full
         transcript saves to this client&apos;s file when you end the call.
       </p>
 
       <div className="card" style={{ marginTop: 22 }}>
-        <div style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
-          <div style={{ flex: 1, minWidth: 260 }}>
-            <label style={{ marginTop: 0 }}>ElevenLabs agent ID</label>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+          <label style={{ margin: 0, display: "flex", gap: 10, alignItems: "flex-start", fontWeight: 400, maxWidth: 520 }}>
             <input
-              value={agentId}
-              onChange={(e) => setAgentId(e.target.value)}
-              placeholder="agent_…  (from elevenlabs.io → Conversational AI)"
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
               disabled={status === "live" || status === "connecting"}
+              style={{ width: "auto", marginTop: 4 }}
             />
-          </div>
+            <span>The client has agreed that this call is recorded and transcribed.</span>
+          </label>
           {status === "idle" || status === "saved" ? (
             <button className="btn" onClick={startCall}>Start call</button>
           ) : status === "connecting" ? (
@@ -144,7 +154,7 @@ export default function CallPage() {
         </div>
         {status === "live" && (
           <p style={{ marginTop: 12, fontSize: 14, color: "var(--accent)", fontWeight: 600 }}>
-            <span className="pulse" />Live — the agent is listening
+            <span className="pulse" />Live. The agent is listening
           </p>
         )}
         {status === "saved" && (
@@ -162,8 +172,8 @@ export default function CallPage() {
             The live transcript appears here once the call starts.
             <br />
             <span style={{ fontSize: 13 }}>
-              First time? Create a Conversational AI agent at elevenlabs.io, paste the
-              discovery-interview prompt into it, and drop the agent ID above.
+              The AI interviewer is set up once by the site owner (see SETUP.md in the
+              AIConsult repo). If the call does not start, the message above says why.
             </span>
           </p>
         ) : (

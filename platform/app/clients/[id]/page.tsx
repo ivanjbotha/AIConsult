@@ -93,6 +93,8 @@ export default function ClientPage() {
       client_name: client?.business_name ?? SAMPLE_REPORT.client_name,
       business_type: client?.business_type ?? SAMPLE_REPORT.business_type,
       hourly_rate: client?.hourly_rate ?? SAMPLE_REPORT.hourly_rate,
+      // Shown on every slide so a sample can never pass for a real assessment.
+      prepared_by: "SAMPLE DATA. Not a real assessment",
     };
     createReport(sample);
   }
@@ -134,13 +136,13 @@ export default function ClientPage() {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 22, marginTop: 26 }}>
         {/* Discovery calls */}
         <div className="card">
-          <h3>Phase 1 — Discovery calls</h3>
+          <h3>Phase 1: discovery calls</h3>
           <Link href={`/clients/${client.id}/call`} className="btn" style={{ marginBottom: 14 }}>
             🎙 Start in-app discovery call
           </Link>
           <p style={{ fontSize: 13.5, color: "var(--ink-soft)", marginBottom: 14 }}>
-            Runs in the browser over the internet (ElevenLabs conversational AI) —
-            no phone network costs. The transcript saves here automatically.
+            Runs in the browser over the internet through ElevenLabs conversational AI,
+            so there are no phone network costs. The transcript saves here automatically.
           </p>
           {calls.length > 0 && (
             <table className="table" style={{ marginBottom: 14 }}>
@@ -183,7 +185,7 @@ export default function ClientPage() {
 
         {/* Reports */}
         <div className="card">
-          <h3>Phases 2–3 — Analysis &amp; report</h3>
+          <h3>Phases 2 and 3: analysis and report</h3>
           <p style={{ fontSize: 13.5, color: "var(--ink-soft)", marginBottom: 14 }}>
             Run the transcript through the <b>analyze-discovery-call</b> Claude skill
             (in the AIConsult repo), then paste the resulting JSON here to generate

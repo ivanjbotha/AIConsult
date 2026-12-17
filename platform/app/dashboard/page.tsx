@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase, Client, CLIENT_STATUSES } from "../../lib/supabase";
+import { missingPublicConfig } from "../../lib/config";
 
 export default function Dashboard() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -105,6 +106,12 @@ export default function Dashboard() {
         </form>
       )}
 
+      {missingPublicConfig().length > 0 && (
+        <div className="notice" style={{ marginTop: 20 }}>
+          This site is missing settings: {missingPublicConfig().join(", ")}. See SETUP.md in the AIConsult repo.
+        </div>
+      )}
+
       {error && <p className="error-text">{error}</p>}
 
       <div className="card" style={{ marginTop: 24, padding: 0 }}>
@@ -129,8 +136,8 @@ export default function Dashboard() {
               {clients.map((c) => (
                 <tr key={c.id}>
                   <td style={{ fontWeight: 600 }}>{c.business_name}</td>
-                  <td>{c.contact_name ?? "—"}</td>
-                  <td>{c.business_type ?? "—"}</td>
+                  <td>{c.contact_name ?? ""}</td>
+                  <td>{c.business_type ?? ""}</td>
                   <td>
                     <span className={`badge ${CLIENT_STATUSES.indexOf(c.status as any) >= 3 ? "gold" : ""}`}>
                       {c.status}

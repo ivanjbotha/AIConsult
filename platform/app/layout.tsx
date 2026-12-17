@@ -3,9 +3,9 @@ import "./globals.css";
 import Nav from "../components/Nav";
 
 export const metadata: Metadata = {
-  title: "AIConsult — AI Tools Assessment",
+  title: "AIConsult | AI Tools Assessment",
   description:
-    "45 minutes. 3–7 AI tools. At least 5 hours of your week back — or your money back.",
+    "A 45-minute call that finds 3 to 7 ready-made AI tools for your business. If we cannot find you 5 hours a week, you get your money back.",
 };
 
 export default function RootLayout({

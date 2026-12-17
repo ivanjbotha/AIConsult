@@ -57,7 +57,8 @@ templates/
 
 ## Quick start
 
-1. **Read the playbook** — start with [docs/01-business-model.md](docs/01-business-model.md).
+1. **Taking it live?** Follow [SETUP.md](SETUP.md) first.
+1. **Read the playbook**: start with [docs/01-business-model.md](docs/01-business-model.md).
 2. **Book a discovery call** using one of the seven methods in
    [docs/07-finding-clients.md](docs/07-finding-clients.md). Record it with an AI
    notetaker (Fathom, Otter, Fireflies).
