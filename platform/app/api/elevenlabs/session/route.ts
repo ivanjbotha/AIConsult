@@ -3,10 +3,20 @@ import { createClient } from "@supabase/supabase-js";
 
 // Starts an ElevenLabs discovery-call session for a signed-in consultant.
 //
-// With ELEVENLABS_API_KEY set, the agent can stay private: this route asks
-// ElevenLabs for a short-lived signed URL, so the agent cannot be used by
-// anyone who only knows its ID. Without the key it falls back to a public
-// agent ID, which works but lets anyone with the ID spend your call minutes.
+// Fails closed. Outside local development it needs ELEVENLABS_API_KEY (so the
+// agent stays private and each call gets a short-lived signed URL) and
+// OWNER_EMAILS (so only named workspace users can spend call minutes, even if
+// someone creates an account through the Supabase API).
+// The public agent ID fallback exists for local work only.
+const IS_LOCAL = process.env.NODE_ENV !== "production";
+
+function allowedEmails(): string[] {
+  return (process.env.OWNER_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 export async function POST(req: Request) {
   const agentId = process.env.ELEVENLABS_AGENT_ID ?? "";
   const apiKey = process.env.ELEVENLABS_API_KEY ?? "";
@@ -17,6 +27,21 @@ export async function POST(req: Request) {
     console.error("AIConsult: ELEVENLABS_AGENT_ID is not set.");
     return NextResponse.json(
       { error: "The discovery-call agent is not set up yet (ELEVENLABS_AGENT_ID is missing)." },
+      { status: 503 }
+    );
+  }
+  if (!IS_LOCAL && !apiKey) {
+    console.error("AIConsult: ELEVENLABS_API_KEY is not set. Calls are refused outside local development.");
+    return NextResponse.json(
+      { error: "The discovery-call agent is not fully set up yet (ELEVENLABS_API_KEY is missing)." },
+      { status: 503 }
+    );
+  }
+  const allowed = allowedEmails();
+  if (!IS_LOCAL && allowed.length === 0) {
+    console.error("AIConsult: OWNER_EMAILS is not set. Calls are refused outside local development.");
+    return NextResponse.json(
+      { error: "Call access is not set up yet (OWNER_EMAILS is missing)." },
       { status: 503 }
     );
   }
@@ -32,9 +57,14 @@ export async function POST(req: Request) {
   if (error || !data.user) {
     return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   }
+  const email = (data.user.email ?? "").toLowerCase();
+  if (allowed.length > 0 && !allowed.includes(email)) {
+    console.warn("AIConsult: call refused for a signed-in user who is not in OWNER_EMAILS.");
+    return NextResponse.json({ error: "This account is not allowed to start calls." }, { status: 403 });
+  }
 
   if (!apiKey) {
-    console.warn("AIConsult: ELEVENLABS_API_KEY is not set, using the public agent ID.");
+    console.warn("AIConsult: local development without ELEVENLABS_API_KEY, using the public agent ID.");
     return NextResponse.json({ mode: "public", agentId });
   }
 

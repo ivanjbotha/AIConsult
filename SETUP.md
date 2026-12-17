@@ -23,9 +23,11 @@ own accounts, money or legal judgment, so nobody else does them.
 2. Open the SQL editor and run `supabase/migrations/0001_init.sql`.
 3. Run `supabase/verify_rls.sql`. Each table should show `rls_enabled = true`,
    one policy, no rights for `anon`, and zero rows without an owner.
-4. Under Authentication > Sign In / Providers, switch **off** "Allow new users
-   to sign up". Then add your own workspace user under Authentication > Users.
-   This is the control that keeps strangers out of the workspace.
+4. **Required before launch.** Under Authentication > Sign In / Providers,
+   switch **off** "Allow new users to sign up". Then add your own workspace
+   user under Authentication > Users. Hiding the sign-up button on the site is
+   not enough: anyone with the public key could still create an account
+   through Supabase directly. This switch is what stops that.
 
 ## 2. Booking and contact (Ivan)
 
@@ -54,6 +56,9 @@ refund route needs to match whichever provider is chosen.
 4. Both go into Vercel as `ELEVENLABS_AGENT_ID` and `ELEVENLABS_API_KEY`.
    The site then asks ElevenLabs for a short-lived signed link per call, so
    the agent ID alone is useless to anyone else.
+5. Add `OWNER_EMAILS` in Vercel: the email of each workspace user allowed to
+   start calls, separated by commas. Without the key or this list, the live
+   site refuses every call.
 
 ## 5. Vercel (Ivan)
 
