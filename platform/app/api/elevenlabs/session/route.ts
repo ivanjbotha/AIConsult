@@ -58,6 +58,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   }
   const email = (data.user.email ?? "").toLowerCase();
+  // An unconfirmed account could belong to someone who registered an
+  // allowlisted address before its owner did, so it never starts calls.
+  if (!IS_LOCAL && !data.user.email_confirmed_at) {
+    return NextResponse.json({ error: "Please confirm your email address first." }, { status: 403 });
+  }
   if (allowed.length > 0 && !allowed.includes(email)) {
     console.warn("AIConsult: call refused for a signed-in user who is not in OWNER_EMAILS.");
     return NextResponse.json({ error: "This account is not allowed to start calls." }, { status: 403 });

@@ -25,7 +25,8 @@ own accounts, money or legal judgment, so nobody else does them.
    one policy, no rights for `anon`, and zero rows without an owner.
 4. **Required before launch.** Under Authentication > Sign In / Providers,
    switch **off** "Allow new users to sign up". Then add your own workspace
-   user under Authentication > Users. Hiding the sign-up button on the site is
+   user under Authentication > Users and tick "Auto Confirm User". Calls only
+   start for confirmed accounts. Hiding the sign-up button on the site is
    not enough: anyone with the public key could still create an account
    through Supabase directly. This switch is what stops that.
 
