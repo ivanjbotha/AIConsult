@@ -9,7 +9,7 @@ own accounts, money or legal judgment, so nobody else does them.
 |---|---|---|
 | Code | Builds clean on Next 15.5.31, 9 routes | `npm run build` on branch `launch-readiness` |
 | GitHub | Default branch is still `claude/ai-business-youtube-transcript-35drcb` | `git ls-remote --symref origin HEAD` |
-| Vercel project `ai-consult` | Exists. Production branch is the old feature branch. No environment variables set. Deployments are behind Vercel login | Vercel API, read only |
+| Vercel project `ai-consult` | Exists, but every deployment so far is empty: Root Directory is not set to `platform`, so Vercel finds nothing to build and still reports Ready. Production branch is the old feature branch. No environment variables. Deployments are behind Vercel login | Vercel API and build logs, read only |
 | Supabase project `AIConsult` (`xnczeofaxbaqdivzapex`, London) | **Paused** | Supabase API, read only |
 | Booking link `calendly.com/ivanjbotha` | Returns 404 | HTTP check, 5 Aug 2026 |
 | Payments | None built | Code search for stripe, lemon, checkout |
